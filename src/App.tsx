@@ -1,34 +1,36 @@
-import './App.css'
-import {PlusIcon,Cog8ToothIcon, MagnifyingGlassCircleIcon} from '@heroicons/react/24/outline'
+import { useState, useEffect } from 'react'
+import { HomeView } from './Views/HomeView.tsx'
+import { SettingsView } from './Views/SettingsView.tsx'
+
+// Alle möglichen Ansichten als eigener Typ — erweiterbar für später
+type View = 'home' | 'settings'
+
 function App() {
-  return (
-      <>
-        <header style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <div style={{ position: 'relative', flex: 1 }}>
-          <MagnifyingGlassCircleIcon style={{
-            width: '16px',
-            height: '16px',
-            position: 'absolute',
-            left: '10px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            pointerEvents: 'none'
-          }} />
-          <input
-              placeholder="Suchen..."
-              style={{ paddingLeft: '32px', width: '100%' }}
-          />
-        </div>
+    const [currentView, setCurrentView] = useState<View>('home')
 
-        <button><PlusIcon style={{ width: '20px', height: '20px' }} /></button>
-        <button><Cog8ToothIcon style={{ width: '20px', height: '20px' }} /></button>
-        </header>
-        <div>
+    // ⌘, öffnet Settings von überall — egal auf welchem View man gerade ist
+    useEffect(() => {
+        const handler = (e: KeyboardEvent) => {
+            if (e.metaKey && e.key === ',') {
+                e.preventDefault()
+                setCurrentView('settings')
+            }
+        }
+        window.addEventListener('keydown', handler)
+        // Cleanup: Event Listener wieder entfernen wenn App unmounted
+        return () => window.removeEventListener('keydown', handler)
+    }, []) // leeres Array = nur einmal beim ersten Render registrieren
 
-        </div>
-      </>
-      )
-
+    return (
+        <>
+            {currentView === 'home' && (
+                <HomeView onSettings={() => setCurrentView('settings')} />
+            )}
+            {currentView === 'settings' && (
+                <SettingsView onBack={() => setCurrentView('home')} />
+            )}
+        </>
+    )
 }
 
 export default App

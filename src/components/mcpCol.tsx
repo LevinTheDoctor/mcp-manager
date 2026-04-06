@@ -9,11 +9,19 @@ interface Props {
 
 export function McpCol({ server, onEdit }: Props) {
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h3>{server.name}</h3>
-            <button onClick={onEdit}>
-                <PencilIcon style={{ width: '20px', height: '20px' }} />
-            </button>
+        <div style={{
+            background: '#1e2030',
+            border: '1px solid #2a2a2a',
+            borderRadius: '12px',
+            padding: '12px 16px',
+        }}>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h3 style={{ fontWeight: 500, fontSize: '15px' }}>{server.name}</h3>
+                <button onClick={onEdit}>
+                    <PencilIcon style={{ width: '16px', height: '16px' }} />
+                </button>
+            </div>
         </div>
     )
 }
