@@ -11,10 +11,11 @@ export function SettingsView({ onBack }: Props) {
             <header>
                 <button onClick={onBack}><HomeIcon style={{ width: '16px', height: '16px' }} /></button>
             </header>
-            <div style={{ position: 'relative', flex: 1 }}>
-                <input placeholder="Pfad zur claude_desktop_config.json..." style={{ paddingLeft: '32px', width: '100%' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px' }}>
+                <input placeholder="Pfad zur claude_desktop_config.json..." style={{ flex: 1 }} />
+                <button><FolderIcon style={{ width: '16px', height: '16px' }} /></button>
             </div>
-            <button><FolderIcon style={{ width: '16px', height: '16px' }} /></button>
+
         </>
     )
 }
