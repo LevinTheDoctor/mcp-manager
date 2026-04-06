@@ -1,11 +1,30 @@
 import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import os from 'os'
+import Store from 'electron-store'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const isDev = !app.isPackaged
+
+const store = new Store({
+    schema: {
+        configPath: {
+            type: 'string',
+            default: path.join(os.homedir(), 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')
+        }
+    }
+})
+
+ipcMain.handle('store:getConfigPath', () => {
+    return store.get('configPath')
+})
+
+ipcMain.handle('store:setConfigPath', (_, newPath) => {
+    store.set('configPath', newPath)
+})
 
 function createWindow() {
     const win = new BrowserWindow({
@@ -26,11 +45,14 @@ function createWindow() {
 }
 
 // IPC: Datei-Dialog öffnen und gewählten Pfad zurückgeben
-ipcMain.handle('dialog:openFile', async () => {
+ipcMain.handle('dialog:openFile', async (_, startPath) => {
+    const defaultPath = startPath
+        ? path.dirname(startPath)
+        : app.getPath('appData')
     const { canceled, filePaths } = await dialog.showOpenDialog({
         properties: ['openFile'],
         filters: [{ name: 'JSON', extensions: ['json'] }],
-        defaultPath: app.getPath('appData'),
+        defaultPath,
     })
     return canceled ? null : filePaths[0]
 })

@@ -53,5 +53,5 @@ button:hover {
 main {
   padding: 16px;
   overflow-y: auto;
-  height: calc(100vh - 57px); /* volle Höhe minus Header */
+  flex: 1;
 }

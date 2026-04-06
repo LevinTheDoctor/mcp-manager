@@ -3,7 +3,9 @@ export {}
 declare global {
     interface Window {
         electron: {
-            openFile: () => Promise<string | null>
+            openFile: (startPath?: string) => Promise<string | null>
+            getConfigPath: () => Promise<string>
+            setConfigPath: (path: string) => Promise<void>
         }
     }
 }

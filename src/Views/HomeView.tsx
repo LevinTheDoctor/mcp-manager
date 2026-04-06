@@ -25,7 +25,7 @@ export function HomeView({ onSettings, onCreate, onEdit }: Props) {
                         position: 'absolute', left: '10px', top: '50%',
                         transform: 'translateY(-50%)', pointerEvents: 'none'
                     }} />
-                    <input placeholder="Suchen..." style={{ paddingLeft: '32px', width: '100%' }} />
+                    <input placeholder="MCPs Durchsuchen... " style={{ paddingLeft: '32px', width: '100%' }} />
                 </div>
                 <button onClick={onCreate}>
                     <PlusIcon style={{ width: '20px', height: '20px' }} />
