@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -12,24 +12,31 @@ function createWindow() {
         width: 900,
         height: 700,
         webPreferences: {
-            // Sicherheit: Renderer-Prozess hat keinen direkten Node-Zugriff
             nodeIntegration: false,
             contextIsolation: true,
+            preload: path.join(__dirname, 'preload.cjs'),
         }
     })
 
     if (isDev) {
-        // Im Dev-Modus laden wir den Vite-Dev-Server
         win.loadURL('http://localhost:5173')
     } else {
-        // Im Production-Modus laden wir den Build
         win.loadFile(path.join(__dirname, '../../dist/index.html'))
     }
 }
 
+// IPC: Datei-Dialog öffnen und gewählten Pfad zurückgeben
+ipcMain.handle('dialog:openFile', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+        properties: ['openFile'],
+        filters: [{ name: 'JSON', extensions: ['json'] }],
+        defaultPath: app.getPath('appData'),
+    })
+    return canceled ? null : filePaths[0]
+})
+
 app.whenReady().then(createWindow)
 
-// macOS: App nicht beenden wenn letztes Fenster geschlossen wird
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit()
 })

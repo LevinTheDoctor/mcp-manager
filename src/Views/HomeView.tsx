@@ -6,9 +6,11 @@ import type { McpServer } from '../types/mcp.ts'
 
 interface Props {
     onSettings: () => void
+    onCreate: () => void
+    onEdit: (server: McpServer) => void
 }
 
-export function HomeView({ onSettings }: Props) {
+export function HomeView({ onSettings, onCreate, onEdit }: Props) {
     const [servers] = useState<McpServer[]>([
         { id: '1', name: 'zotero', command: 'node', args: [] },
         { id: '2', name: 'github', command: 'npx', args: [] },
@@ -25,7 +27,9 @@ export function HomeView({ onSettings }: Props) {
                     }} />
                     <input placeholder="Suchen..." style={{ paddingLeft: '32px', width: '100%' }} />
                 </div>
-                <button><PlusIcon style={{ width: '20px', height: '20px' }} /></button>
+                <button onClick={onCreate}>
+                    <PlusIcon style={{ width: '20px', height: '20px' }} />
+                </button>
                 <button onClick={onSettings}>
                     <Cog8ToothIcon style={{ width: '20px', height: '20px' }} />
                 </button>
@@ -36,7 +40,7 @@ export function HomeView({ onSettings }: Props) {
                     <McpCol
                         key={server.id}
                         server={server}
-                        onEdit={() => console.log('edit:', server.name)}
+                        onEdit={() => onEdit(server)}
                     />
                 ))}
             </main>
