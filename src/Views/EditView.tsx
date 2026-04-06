@@ -11,7 +11,7 @@ interface Props {
 
 export function EditView({ server, onBack, onSave }: Props) {
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             <header style={{ display: 'flex', alignItems: 'center', padding: '12px 16px' }}>
                 <button onClick={onBack}>
                     <HomeIcon style={{ width: '16px', height: '16px' }} />

@@ -44,14 +44,22 @@ function createWindow() {
     }
 }
 
-// IPC: Datei-Dialog öffnen und gewählten Pfad zurückgeben
+// IPC: JSON-Datei wählen (für Config-Pfad)
 ipcMain.handle('dialog:openFile', async (_, startPath) => {
-    const defaultPath = startPath
-        ? path.dirname(startPath)
-        : app.getPath('appData')
+    const defaultPath = startPath ? path.dirname(startPath) : app.getPath('appData')
     const { canceled, filePaths } = await dialog.showOpenDialog({
         properties: ['openFile'],
         filters: [{ name: 'JSON', extensions: ['json'] }],
+        defaultPath,
+    })
+    return canceled ? null : filePaths[0]
+})
+
+// IPC: Beliebige Datei/Executable wählen (für MCP-Command)
+ipcMain.handle('dialog:openExecutable', async (_, startPath) => {
+    const defaultPath = startPath ? path.dirname(startPath) : app.getPath('home')
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+        properties: ['openFile'],
         defaultPath,
     })
     return canceled ? null : filePaths[0]

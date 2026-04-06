@@ -12,7 +12,7 @@ body {
   user-select: none; /* typisch für Desktop-Apps */
 }
 
-header {
+header, footer {
   padding: 12px 16px;
   border-bottom: 1px solid #2a2a2a;
   background: #161820;
@@ -23,7 +23,7 @@ input {
   border: 1px solid #2a2a2a;
   border-radius: 8px;
   color: #e0e0e0;
-  padding: 7px 12px 7px 32px;
+  padding: 7px 12px;
   font-size: 14px;
   width: 100%;
   outline: none;
@@ -54,4 +54,10 @@ main {
   padding: 16px;
   overflow-y: auto;
   flex: 1;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
