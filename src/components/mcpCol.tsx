@@ -1,12 +1,19 @@
 import '../App.css'
-import {PencilIcon} from '@heroicons/react/24/outline'
-import {McpServer} from "../types/mcp.ts";
+import { PencilIcon } from '@heroicons/react/24/outline'
+import type { McpServer } from '../types/mcp.ts'
 
-function mcpCol(McpServer : McpServer) {
+interface Props {
+    server: McpServer
+    onEdit: () => void
+}
 
+export function McpCol({ server, onEdit }: Props) {
     return (
-        <>
-            <button><PencilIcon style={{ width: '20px', height: '20px' }}/></button>
-        </>
-        )
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <h3>{server.name}</h3>
+            <button onClick={onEdit}>
+                <PencilIcon style={{ width: '20px', height: '20px' }} />
+            </button>
+        </div>
+    )
 }
