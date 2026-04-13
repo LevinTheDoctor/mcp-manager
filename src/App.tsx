@@ -3,12 +3,18 @@ import { HomeView } from './Views/HomeView.tsx'
 import { SettingsView } from './Views/SettingsView.tsx'
 import { EditView } from './Views/EditView.tsx'
 import type { McpServer } from './types/mcp.ts'
+import { DeserializeJson, serializeConfig } from './utils/JsonSerializer.ts'
 
 type View = 'home' | 'settings' | 'edit'
 
 function App() {
     const [currentView, setCurrentView] = useState<View>('home')
     const [editingServer, setEditingServer] = useState<McpServer | undefined>(undefined)
+    const [servers, setServers] = useState<McpServer[]>([])
+
+    useEffect(() => {
+        loadServers()
+    }, [])
 
     // ⌘, öffnet Settings von überall
     useEffect(() => {
@@ -22,28 +28,53 @@ function App() {
         return () => window.removeEventListener('keydown', handler)
     }, [])
 
+    async function loadServers() {
+        const result = await window.electron.readConfig()
+        if (result.ok) {
+            try {
+                setServers(DeserializeJson(result.content))
+            } catch {
+                setServers([])
+            }
+        }
+    }
+
+    async function saveServers(updated: McpServer[]) {
+        const content = serializeConfig(updated)
+        await window.electron.writeConfig(content)
+        setServers(updated)
+    }
+
     function openEdit(server?: McpServer) {
         setEditingServer(server)
         setCurrentView('edit')
     }
 
-    function handleSave(server: McpServer) {
-        // TODO: Server-Liste persistieren
-        console.log('saved:', server)
+    async function handleSave(server: McpServer) {
+        const updated = servers.some(s => s.id === server.id)
+            ? servers.map(s => s.id === server.id ? server : s)
+            : [...servers, server]
+        await saveServers(updated)
         setCurrentView('home')
+    }
+
+    async function handleDelete(id: string) {
+        await saveServers(servers.filter(s => s.id !== id))
     }
 
     return (
         <>
             {currentView === 'home' && (
                 <HomeView
+                    servers={servers}
                     onSettings={() => setCurrentView('settings')}
                     onCreate={() => openEdit(undefined)}
                     onEdit={(server) => openEdit(server)}
+                    onDelete={handleDelete}
                 />
             )}
             {currentView === 'settings' && (
-                <SettingsView onBack={() => setCurrentView('home')} />
+                <SettingsView onBack={() => { loadServers(); setCurrentView('home') }} />
             )}
             {currentView === 'edit' && (
                 <EditView

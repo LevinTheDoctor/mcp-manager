@@ -5,16 +5,37 @@ import { McpCol } from '../components/mcpCol.tsx'
 import type { McpServer } from '../types/mcp.ts'
 
 interface Props {
+    servers: McpServer[]
     onSettings: () => void
     onCreate: () => void
     onEdit: (server: McpServer) => void
+    onDelete: (id: string) => void
 }
 
-export function HomeView({ onSettings, onCreate, onEdit }: Props) {
-    const [servers] = useState<McpServer[]>([
-        { id: '1', name: 'zotero', command: 'node', args: [] },
-        { id: '2', name: 'github', command: 'npx', args: [] },
-    ])
+function fuzzyMatch(query: string, target: string): { matches: boolean; score: number } {
+    if (!query) return { matches: true, score: 0 }
+    const q = query.toLowerCase()
+    const t = target.toLowerCase()
+
+    // exact substring → highest score
+    if (t.includes(q)) return { matches: true, score: 2 }
+
+    // fuzzy: all chars of q must appear in order in t
+    let qi = 0
+    for (let i = 0; i < t.length && qi < q.length; i++) {
+        if (t[i] === q[qi]) qi++
+    }
+    return { matches: qi === q.length, score: 1 }
+}
+
+export function HomeView({ servers, onSettings, onCreate, onEdit, onDelete }: Props) {
+    const [query, setQuery] = useState('')
+
+    const filtered = servers
+        .map(s => ({ server: s, ...fuzzyMatch(query, s.name) }))
+        .filter(r => r.matches)
+        .sort((a, b) => b.score - a.score)
+        .map(r => r.server)
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
@@ -25,7 +46,12 @@ export function HomeView({ onSettings, onCreate, onEdit }: Props) {
                         position: 'absolute', left: '10px', top: '50%',
                         transform: 'translateY(-50%)', pointerEvents: 'none'
                     }} />
-                    <input placeholder="MCPs Durchsuchen... " style={{ paddingLeft: '32px', width: '100%' }} />
+                    <input
+                        placeholder="Search MCPs..."
+                        value={query}
+                        onChange={e => setQuery(e.target.value)}
+                        style={{ paddingLeft: '32px', width: '100%' }}
+                    />
                 </div>
                 <button onClick={onCreate}>
                     <PlusIcon style={{ width: '20px', height: '20px' }} />
@@ -36,11 +62,12 @@ export function HomeView({ onSettings, onCreate, onEdit }: Props) {
             </header>
 
             <main style={{ flex: 1, overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {servers.map(server => (
+                {filtered.map(server => (
                     <McpCol
                         key={server.id}
                         server={server}
                         onEdit={() => onEdit(server)}
+                        onDelete={() => onDelete(server.id)}
                     />
                 ))}
             </main>
