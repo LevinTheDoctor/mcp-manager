@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "main": "src/electron/main.js",
+  "main": "src/electron/main.cjs",
   "scripts": {
     "dev": "concurrently \"vite\" \"wait-on tcp:5173 && electron .\"",
     "dev:web": "vite",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
-    "electron-store": "^11.0.2",
+    "electron-store": "^8.2.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
@@ -32,5 +32,20 @@
     "typescript-eslint": "^8.58.0",
     "vite": "^8.0.4",
     "wait-on": "^9.0.4"
+  },
+  "build": {
+    "appId": "com.levin.mcp-manager",
+    "productName": "MCP Manager",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "public/icon.icns"
+    },
+    "files": [
+      "dist/**/*",
+      "src/electron/**/*"
+    ]
   }
 }
