@@ -7,13 +7,23 @@ import { DeserializeJson, serializeConfig } from './utils/JsonSerializer.ts'
 
 type View = 'home' | 'settings' | 'edit'
 
+async function loadServersFromDisk(): Promise<McpServer[]> {
+    const result = await window.electron.readConfig()
+    if (!result.ok) return []
+    try {
+        return DeserializeJson(result.content)
+    } catch {
+        return []
+    }
+}
+
 function App() {
     const [currentView, setCurrentView] = useState<View>('home')
     const [editingServer, setEditingServer] = useState<McpServer | undefined>(undefined)
     const [servers, setServers] = useState<McpServer[]>([])
 
     useEffect(() => {
-        loadServers()
+        void loadServersFromDisk().then(setServers)
     }, [])
 
     // ⌘, öffnet Settings von überall
@@ -27,17 +37,6 @@ function App() {
         window.addEventListener('keydown', handler)
         return () => window.removeEventListener('keydown', handler)
     }, [])
-
-    async function loadServers() {
-        const result = await window.electron.readConfig()
-        if (result.ok) {
-            try {
-                setServers(DeserializeJson(result.content))
-            } catch {
-                setServers([])
-            }
-        }
-    }
 
     async function saveServers(updated: McpServer[]) {
         const content = serializeConfig(updated)
@@ -62,6 +61,11 @@ function App() {
         await saveServers(servers.filter(s => s.id !== id))
     }
 
+    function handleSettingsBack() {
+        void loadServersFromDisk().then(setServers)
+        setCurrentView('home')
+    }
+
     return (
         <>
             {currentView === 'home' && (
@@ -74,7 +78,7 @@ function App() {
                 />
             )}
             {currentView === 'settings' && (
-                <SettingsView onBack={() => { loadServers(); setCurrentView('home') }} />
+                <SettingsView onBack={handleSettingsBack} />
             )}
             {currentView === 'edit' && (
                 <EditView
